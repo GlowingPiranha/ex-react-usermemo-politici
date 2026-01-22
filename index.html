@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ex-react-usermemo-politici</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script type="text/babel">
+
+    const { useState, useEffect } = React;
+
+    function App() {
+      const [politicians, setPoliticians] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+
+      useEffect(() => {
+        fetch("http://localhost:3333/politicians")
+          .then(res => {
+            if (!res.ok) {
+              throw new Error("Errore nel caricamento");
+            }
+            return res.json();
+          })
+          .then(data => {
+            setPoliticians(data);
+          })
+          .catch(err => {
+            setError(err.message);
+          })
+          .finally(() => {
+            setLoading(false);
+          });
+      }, []);
+
+      if (loading) return <p>Caricamento...</p>
+      if (error) return <p>Errore: {error}</p>
+
+      return (
+        <div className="container">
+          <h1>Politicians</h1>
+
+          <div className="grid">
+            {politicians.map(p => (
+              <div className="card" key={p.id}>
+                <img src={p.image} alt={p.name} />
+                <h3>{p.name}</h3>
+                <div className="position">{p.position}</div>
+                <p>{p.biography}</p>
+              </div>
+            ))}
+
+          </div>
+        </div>
+      );
+    }
+
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</head>
+
+<body>
+  <div id="root"></div>
+</body>
+
+</html>
